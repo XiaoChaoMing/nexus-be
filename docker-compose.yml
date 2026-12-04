@@ -612,6 +612,21 @@ services:
         aliases:
           - nginx.lvh.me
 
+  # Named Cloudflare Tunnel (token from the Zero Trust dashboard) to the edge; starts with the nxl profile.
+  # In the dashboard the public hostname's service is http://nginx:80 (inside app_network, not localhost).
+  # Without CLOUDFLARE_TUNNEL_TOKEN in .env it exits at once and the rest of the stack runs as before.
+  cloudflared:
+    container_name: cloudflared
+    profiles: ["nxl"]
+    image: cloudflare/cloudflared:2025.8.1
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:-}"
+    depends_on:
+      - nginx
+    networks:
+      - app_network
+
   prometheus:
     container_name: prometheus
     profiles: ["obs"]
